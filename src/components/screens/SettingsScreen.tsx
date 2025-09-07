@@ -13,7 +13,11 @@ import {
   User,
   MessageSquare,
   Send,
+  Sparkles,
 } from 'lucide-react';
+import { AIPlanSelector } from '../AIPlanSelector';
+import { AIUsageDisplay } from '../AIUsageDisplay';
+import { AISettings, AIUsage, defaultAIPlans } from '../../types/ai';
 
 type Theme = 'light' | 'dark' | 'auto';
 type FontSize = 'small' | 'medium' | 'large';
@@ -48,6 +52,7 @@ interface AppSettings {
     gracePeriod: number;
     streakCounting: StreakCounting;
   };
+  ai: AISettings;
 }
 
 const SettingsScreen: React.FC = () => {
@@ -80,11 +85,31 @@ const SettingsScreen: React.FC = () => {
       gracePeriod: 15,
       streakCounting: 'flexible',
     },
+    ai: {
+      enabled: true,
+      planId: 'free',
+      autoSuggestions: true,
+      moodAnalysis: true,
+      progressInsights: false,
+      customPrompts: false,
+    },
   });
 
-  const [activeTab, setActiveTab] = useState<'notifications' | 'appearance' | 'privacy' | 'data' | 'habits'>('notifications');
+  const [activeTab, setActiveTab] = useState<'notifications' | 'appearance' | 'privacy' | 'data' | 'habits' | 'ai'>('notifications');
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [showExportDialog, setShowExportDialog] = useState(false);
+  const [showAIPlanSelector, setShowAIPlanSelector] = useState(false);
+  const [aiUsage] = useState<AIUsage>({
+    userId: 'user1',
+    planId: 'free',
+    currentMonth: '2024-01',
+    usage: {
+      requestsUsed: 3,
+      tokensUsed: 1500,
+      featuresUsed: ['habit-suggestion', 'mood-analysis'],
+    },
+    lastResetDate: '2024-01-01',
+  });
 
   // init
   useEffect(() => {
@@ -115,6 +140,11 @@ const SettingsScreen: React.FC = () => {
     saveSettings(next);
   };
 
+  const handleAIPlanSelect = (planId: string) => {
+    updateSettings('ai', 'planId', planId);
+    setShowAIPlanSelector(false);
+  };
+
   const resetToDefaults = () => {
     const defaults: AppSettings = {
       notifications: {
@@ -143,6 +173,14 @@ const SettingsScreen: React.FC = () => {
         defaultReminderTime: '08:00',
         gracePeriod: 15,
         streakCounting: 'flexible',
+      },
+      ai: {
+        enabled: true,
+        planId: 'free',
+        autoSuggestions: true,
+        moodAnalysis: true,
+        progressInsights: false,
+        customPrompts: false,
       },
     };
     saveSettings(defaults);
@@ -208,6 +246,7 @@ const SettingsScreen: React.FC = () => {
     { id: 'privacy', label: 'プライバシー', icon: Shield },
     { id: 'data', label: 'データ', icon: Database },
     { id: 'habits', label: '習慣設定', icon: User },
+    { id: 'ai', label: 'AI機能', icon: Sparkles },
   ] as const;
 
   return (
@@ -467,6 +506,135 @@ const SettingsScreen: React.FC = () => {
               )}
                   </div>
 
+            {/* AI Settings */}
+            {activeTab === 'ai' && (
+              <div className="space-y-6">
+                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-purple-500" />
+                    AI機能設定
+                  </h3>
+                  
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">AI機能を有効にする</label>
+                        <p className="text-xs text-gray-500">AIによる習慣提案や気分分析を利用できます</p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={settings.ai.enabled}
+                          onChange={(e) => updateSettings('ai', { ...settings.ai, enabled: e.target.checked })}
+                          className="sr-only peer"
+                        />
+                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
+
+                    {settings.ai.enabled && (
+                      <>
+                        <div className="border-t pt-4">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <label className="text-sm font-medium text-gray-700">現在のプラン</label>
+                              <p className="text-xs text-gray-500">AI機能の利用制限を確認できます</p>
+                            </div>
+                            <button
+                              onClick={() => setShowAIPlanSelector(true)}
+                              className="px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
+                            >
+                              プラン変更
+                            </button>
+                          </div>
+                          
+                          <AIUsageDisplay usage={aiUsage} plan={defaultAIPlans.find(p => p.id === settings.ai.planId)!} />
+                        </div>
+
+                        <div className="border-t pt-4 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <label className="text-sm font-medium text-gray-700">自動提案</label>
+                              <p className="text-xs text-gray-500">習慣の自動提案を有効にします</p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={settings.ai.autoSuggestions}
+                                onChange={(e) => updateSettings('ai', { ...settings.ai, autoSuggestions: e.target.checked })}
+                                className="sr-only peer"
+                              />
+                              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                          </div>
+
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <label className="text-sm font-medium text-gray-700">気分分析</label>
+                              <p className="text-xs text-gray-500">気分データのAI分析を有効にします</p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={settings.ai.moodAnalysis}
+                                onChange={(e) => updateSettings('ai', { ...settings.ai, moodAnalysis: e.target.checked })}
+                                className="sr-only peer"
+                              />
+                              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                          </div>
+
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <label className="text-sm font-medium text-gray-700">進捗インサイト</label>
+                              <p className="text-xs text-gray-500">進捗データのAI分析を有効にします</p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={settings.ai.progressInsights}
+                                onChange={(e) => updateSettings('ai', { ...settings.ai, progressInsights: e.target.checked })}
+                                className="sr-only peer"
+                              />
+                              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                          </div>
+
+                          {settings.ai.planId === 'premium' && (
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <label className="text-sm font-medium text-gray-700">カスタムプロンプト</label>
+                                <p className="text-xs text-gray-500">プレミアム限定：カスタムプロンプト機能</p>
+                              </div>
+                              <label className="relative inline-flex items-center cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={settings.ai.customPrompts}
+                                  onChange={(e) => updateSettings('ai', { ...settings.ai, customPrompts: e.target.checked })}
+                                  className="sr-only peer"
+                                />
+                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                              </label>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                  <h4 className="text-sm font-medium text-blue-900 mb-2">AI機能について</h4>
+                  <p className="text-xs text-blue-700 mb-2">
+                    AI機能はGemini APIを使用しており、利用量に応じてコストが発生します。
+                  </p>
+                  <p className="text-xs text-blue-700">
+                    無制限の無料AIは一般的に存在しません。高性能なAIモデルの運用には膨大な計算資源が必要です。
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Reset button */}
             <div className="mt-6">
               <button
@@ -528,6 +696,15 @@ const SettingsScreen: React.FC = () => {
                       </div>
                     </div>
                       </div>
+      )}
+
+      {/* AI Plan Selector */}
+      {showAIPlanSelector && (
+        <AIPlanSelector
+          currentPlanId={settings.ai.planId}
+          onSelect={handleAIPlanSelect}
+          onClose={() => setShowAIPlanSelector(false)}
+        />
       )}
                     </div>
   );

@@ -218,9 +218,15 @@ const MessagesScreen: React.FC = () => {
                       </a>
                     )}
                     {m.action && m.action.type === 'button' && (
-                      <button className="text-sm text-blue-600 hover:text-blue-800">
+                      <button 
+                        onClick={() => {
+                          // アクションボタンの処理を追加
+                          console.log('Action button clicked:', m.action);
+                        }}
+                        className="text-sm text-blue-600 hover:text-blue-800"
+                      >
                         {m.action.label}
-          </button>
+                      </button>
                     )}
             </div>
                 </div>

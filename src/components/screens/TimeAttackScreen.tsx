@@ -1,17 +1,16 @@
 import React, { useState, useCallback } from 'react';
-import { Plus, Settings, Zap, Play, Clock, Target, Sun, Lightbulb, FileText, Check, RotateCcw, User } from 'lucide-react';
+import { Plus, Zap, Play, Clock, Target, Sun, Lightbulb, FileText, Check, RotateCcw, User } from 'lucide-react';
 import { sampleHabitChains, HabitChain } from '../../data/sampleHabits';
 import SpeedrunHUD from '../SpeedrunHUD';
 import { sampleSpeedrunData } from '../../data/sampleSpeedrun';
-import ErrorBoundary from '../ErrorBoundary';
+import { ErrorBoundary } from '../ErrorBoundary';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useProfileStore } from '../../store/profile';
-import { getTitleById } from '../../types/profile';
 import ProfileModal from '../ProfileModal';
 
 const TimeAttackScreen: React.FC = () => {
-  const { t, currentLanguage } = useLanguage();
-  const { profile, openProfileModal } = useProfileStore();
+  const { t } = useLanguage();
+  const { openProfileModal } = useProfileStore();
   const [showCreateChain, setShowCreateChain] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showSpeedrun, setShowSpeedrun] = useState(false);
@@ -43,36 +42,7 @@ const TimeAttackScreen: React.FC = () => {
     hard: 'text-red-400'
   };
 
-  // 既存の習慣トリガー提案
-  const existingTriggers = [
-    '朝起きたら',
-    'デスクに座ったら',
-    '夜9時になったら',
-    '新しい技術を学び始めるとき',
-    '夕食後30分経ったら',
-    '帰宅したら',
-    'ストレスを感じたら',
-    '運動前',
-    '寝る前',
-    '仕事を始める前',
-    '休憩時間',
-    '通勤中',
-    'お風呂に入る前',
-    '食事の前',
-    'スマートフォンを手に取ったら'
-  ];
 
-  // 変更履歴を追加する関数
-  const addToHistory = useCallback((type: string, description: string, canRevert: boolean = true) => {
-    const newHistory = {
-      type,
-      description,
-      timestamp: new Date(),
-      canRevert
-    };
-    setChangeHistory(prev => [...prev, newHistory]);
-    setShowUndoButton(true);
-  }, []);
 
   // 一個前に戻る関数
   const undoLastChange = useCallback(() => {
@@ -161,12 +131,6 @@ const TimeAttackScreen: React.FC = () => {
                 <Plus className="w-4 h-4 animate-pulse" />
                 {t('newChain')}
               </button>
-              <button
-                onClick={() => setShowSettings(true)}
-                className="p-2 bg-gradient-to-r from-gray-800 to-gray-700 hover:from-gray-700 hover:to-gray-600 text-white rounded-lg border-2 border-gray-600/70 transition-all duration-300 shadow-lg shadow-gray-500/20 hover:shadow-gray-500/40 transform hover:scale-105"
-              >
-                <Settings className="w-4 h-4 animate-spin" />
-              </button>
             </div>
           </div>
         </div>
@@ -242,7 +206,12 @@ const TimeAttackScreen: React.FC = () => {
                 className="relative w-full px-12 py-6 bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:via-blue-700 hover:to-purple-700 text-white rounded-3xl font-bold text-2xl transition-all duration-300 flex items-center justify-center gap-6 shadow-2xl hover:shadow-cyan-500/60 transform hover:scale-105 font-orbitron border-2 border-cyan-400/70 animate-pulse drop-shadow-lg"
               >
                 <span className="text-3xl animate-bounce drop-shadow-lg">🏁</span>
-                <span className="drop-shadow-lg tracking-wider">{t('speedrunStart')}</span>
+                <div className="flex flex-col items-center">
+                  <span className="drop-shadow-lg tracking-wider">{t('speedrunStart')}</span>
+                  <span className="text-sm text-cyan-200 font-rajdhani">
+                    {sampleHabitChains[0]?.name || '朝起きたら'}
+                  </span>
+                </div>
                 <span className="text-2xl animate-pulse drop-shadow-lg">⚡</span>
               </button>
             </div>

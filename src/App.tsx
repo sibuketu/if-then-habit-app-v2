@@ -1,23 +1,58 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import HomeScreen from './components/screens/HomeScreen';
-import HabitsScreen from './components/screens/HabitsScreen';
-import RecordsScreen from './components/screens/RecordsScreen';
-import TimeAttackScreen from './components/screens/TimeAttackScreen';
-import DiaryScreen from './components/screens/DiaryScreen';
+import React, { useState } from 'react';
+import { View, StyleSheet, StatusBar } from 'react-native';
+import { SidebarNavigation } from './components/SidebarNavigation';
+import { SpeedrunModule } from './components/SpeedrunModule';
+import { DiaryModule } from './components/DiaryModule';
+import { ResultsModule } from './components/ResultsModule';
 
-function App() {
+type ActiveModule = 'speedrun' | 'diary' | 'results';
+
+export default function App() {
+  const [activeModule, setActiveModule] = useState<ActiveModule>('speedrun');
+
+  const handleModuleChange = (module: ActiveModule) => {
+    setActiveModule(module);
+  };
+
+  const renderActiveModule = () => {
+    switch (activeModule) {
+      case 'speedrun':
+        return <SpeedrunModule />;
+      case 'diary':
+        return <DiaryModule />;
+      case 'results':
+        return <ResultsModule />;
+      default:
+        return <SpeedrunModule />;
+    }
+  };
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomeScreen />} />
-        <Route path="/habits" element={<HabitsScreen />} />
-        <Route path="/records" element={<RecordsScreen />} />
-        <Route path="/timeattack" element={<TimeAttackScreen />} />
-        <Route path="/diary" element={<DiaryScreen />} />
-      </Routes>
-    </BrowserRouter>
+    <View style={styles.container}>
+      <StatusBar style="light" backgroundColor="#0a0a0a" />
+      
+      {/* Sidebar Navigation */}
+      <SidebarNavigation
+        activeModule={activeModule}
+        onModuleChange={handleModuleChange}
+      />
+      
+      {/* Main Content */}
+      <View style={styles.mainContent}>
+        {renderActiveModule()}
+      </View>
+    </View>
   );
 }
 
-export default App;
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+  },
+  mainContent: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+    marginLeft: 80, // サイドバーの幅分だけマージンを追加
+  },
+});

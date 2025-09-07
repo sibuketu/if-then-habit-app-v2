@@ -736,7 +736,8 @@ const RecordsScreen: React.FC = () => {
                                   onClick={() => {
                                     // 敗北の場合は結果気分を入力するモーダルを表示
                                     if (habit.irregularSettings?.type === 'avoidance') {
-                                      const resultMood = prompt('結果気分を1-10で入力してください（1=とても悪い、10=それほど悪くない）:');
+                                      // より良いUIで気分入力を行う
+                                      const resultMood = window.prompt('結果気分を1-10で入力してください（1=とても悪い、10=それほど悪くない）:');
                                       if (resultMood && !isNaN(parseInt(resultMood))) {
                                         const mood = Math.max(1, Math.min(10, parseInt(resultMood)));
                                         saveRecord(habit.id, 'defeat', habit.irregularSettings?.predictedDifficulty || 5, '', undefined, undefined, mood);

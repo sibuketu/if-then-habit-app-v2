@@ -18,7 +18,7 @@ const defaultNew: Omit<Habit, 'createdAt' | 'updatedAt'> = {
   graceMinutes: 15,
   enableStartNotification: false,
   finalGoal: '',
-  recordType: 'normal',
+  recordType: 'simple',
   recordSettings: { targetScore: 0, targetTime: 0, unit: '' },
 };
 
@@ -294,13 +294,13 @@ const HabitsScreen: React.FC = () => {
                       value={form.recordType}
                       onChange={(e) => onChange('recordType', e.target.value as RecordType)}
                     >
-                      <option value="normal">通常</option>
-                      <option value="score-challenge">スコアチャレンジ</option>
-                      <option value="time-attack">タイムアタック</option>
+                      <option value="simple">基本記録</option>
+                      <option value="score-attack">スコアチャレンジ</option>
+                      <option value="time-attack">タイムチャレンジ</option>
                     </select>
               </div>
 
-                  {form.recordType === 'score-challenge' && (
+                  {form.recordType === 'score-attack' && (
                     <>
                     <div>
                         <label className="text-xs text-gray-600">目標スコア</label>

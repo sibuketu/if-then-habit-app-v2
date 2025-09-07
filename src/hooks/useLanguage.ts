@@ -1,48 +1,36 @@
-import { useState, useEffect } from 'react';
-import { Language, translations } from '../i18n/translations';
+import { useMemo } from 'react';
+import { translations } from '../i18n/translations';
+
+type Language = 'ja' | 'en' | 'fr' | 'de' | 'zh';
 
 export const useLanguage = () => {
-  const [currentLanguage, setCurrentLanguage] = useState<Language>('ja');
+  // ブラウザの言語設定を取得（優先順位: French → German → English → Japanese → Chinese → Other）
+  const getBrowserLanguage = (): Language => {
+    const browserLang = navigator.language.toLowerCase();
+    
+    if (browserLang.startsWith('fr')) return 'fr';
+    if (browserLang.startsWith('de')) return 'de';
+    if (browserLang.startsWith('en')) return 'en';
+    if (browserLang.startsWith('ja')) return 'ja';
+    if (browserLang.startsWith('zh')) return 'zh';
+    
+    return 'ja'; // デフォルトは日本語
+  };
 
-  // ブラウザの言語を検出して優先度順に設定
-  useEffect(() => {
-    const detectLanguage = (): Language => {
-      const browserLang = navigator.language.toLowerCase();
+  const currentLanguage = getBrowserLanguage();
+
+  const t = useMemo(() => {
+    return (key: string): string => {
+      const keys = key.split('.');
+      let value: any = translations[currentLanguage];
       
-      // フランス語
-      if (browserLang.startsWith('fr')) return 'fr';
+      for (const k of keys) {
+        value = value?.[k];
+      }
       
-      // ドイツ語
-      if (browserLang.startsWith('de')) return 'de';
-      
-      // 英語
-      if (browserLang.startsWith('en')) return 'en';
-      
-      // 日本語
-      if (browserLang.startsWith('ja')) return 'ja';
-      
-      // 中国語
-      if (browserLang.startsWith('zh')) return 'zh';
-      
-      // その他（デフォルトは英語）
-      return 'other';
+      return value || key;
     };
+  }, [currentLanguage]);
 
-    setCurrentLanguage(detectLanguage());
-  }, []);
-
-  const t = (key: keyof typeof translations.ja) => {
-    return translations[currentLanguage][key] || translations.other[key] || key;
-  };
-
-  const changeLanguage = (lang: Language) => {
-    setCurrentLanguage(lang);
-  };
-
-  return {
-    currentLanguage,
-    t,
-    changeLanguage,
-    translations: translations[currentLanguage]
-  };
+  return { t, language: currentLanguage };
 };

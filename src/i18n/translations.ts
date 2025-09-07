@@ -1,26 +1,41 @@
 export type Language = 'fr' | 'de' | 'en' | 'ja' | 'zh' | 'other';
 
 export interface Translations {
-  // ナビゲーション
+  app: {
+    title: string;
+    subtitle: string;
+  };
+  modules: {
+    speedrun: string;
+    diary: string;
+    results: string;
+  };
+  speedrun: {
+    title: string;
+    description: string;
+  };
+  diary: {
+    title: string;
+    description: string;
+  };
+  results: {
+    title: string;
+    description: string;
+  };
+  // 既存の翻訳も保持
   appTitle: string;
   appSubtitle: string;
   newChain: string;
   settings: string;
   undo: string;
-  
-  // メイン画面
   habitChains: string;
   tapToStart: string;
   speedrunStart: string;
-  
-  // 習慣チェーン詳細
   trigger: string;
   actions: string;
   steps: string;
   close: string;
   timeAttackStart: string;
-  
-  // 習慣チェーン作成
   createHabitChain: string;
   ifTrigger: string;
   ifTriggerPlaceholder: string;
@@ -47,8 +62,6 @@ export interface Translations {
   executeRegularly: string;
   cancel: string;
   create: string;
-  
-  // 設定
   settingsTitle: string;
   settingsSubtitle: string;
   chainManagement: string;
@@ -56,20 +69,14 @@ export interface Translations {
   statistics: string;
   created: string;
   executions: string;
-  
-  // 難易度
   easy: string;
   medium: string;
   hard: string;
-  
-  // カテゴリ
   morning: string;
   work: string;
   health: string;
   study: string;
   evening: string;
-  
-  // 時間単位
   hours: string;
   minutes: string;
   days: string;
@@ -77,6 +84,27 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   fr: {
+    app: {
+      title: 'IF-THEN HABIT',
+      subtitle: 'Gamifiez vos habitudes, transformez votre avenir',
+    },
+    modules: {
+      speedrun: 'Speedrun',
+      diary: 'Journal',
+      results: 'Résultats',
+    },
+    speedrun: {
+      title: 'Speedrun',
+      description: 'Maîtrisez vos habitudes avec des défis speedrun !',
+    },
+    diary: {
+      title: 'Journal des Habitudes',
+      description: 'Enregistrez votre humeur et vos habitudes aujourd\'hui',
+    },
+    results: {
+      title: 'Analyses',
+      description: 'Visualisez votre croissance et vos progrès',
+    },
     // ナビゲーション
     appTitle: 'IF-THEN',
     appSubtitle: 'Changez votre vie avec des chaînes d\'habitudes',
@@ -152,6 +180,27 @@ export const translations: Record<Language, Translations> = {
   },
   
   de: {
+    app: {
+      title: 'IF-THEN HABIT',
+      subtitle: 'Gamifizieren Sie Gewohnheiten, transformieren Sie Ihre Zukunft',
+    },
+    modules: {
+      speedrun: 'Speedrun',
+      diary: 'Tagebuch',
+      results: 'Ergebnisse',
+    },
+    speedrun: {
+      title: 'Speedrun',
+      description: 'Meistern Sie Ihre Gewohnheiten mit Speedrun-Herausforderungen!',
+    },
+    diary: {
+      title: 'Gewohnheits-Tagebuch',
+      description: 'Notieren Sie heute Ihre Stimmung und Gewohnheiten',
+    },
+    results: {
+      title: 'Analysen',
+      description: 'Visualisieren Sie Ihr Wachstum und Ihre Fortschritte',
+    },
     // ナビゲーション
     appTitle: 'IF-THEN',
     appSubtitle: 'Verändern Sie Ihr Leben mit Gewohnheitsketten',
@@ -227,6 +276,27 @@ export const translations: Record<Language, Translations> = {
   },
   
   en: {
+    app: {
+      title: 'IF-THEN HABIT',
+      subtitle: 'Gamify habits, transform your future',
+    },
+    modules: {
+      speedrun: 'Speedrun',
+      diary: 'Diary',
+      results: 'Results',
+    },
+    speedrun: {
+      title: 'Speedrun',
+      description: 'Master your habits with speedrun challenges!',
+    },
+    diary: {
+      title: 'Habit Diary',
+      description: 'Record your mood and habits today',
+    },
+    results: {
+      title: 'Analytics',
+      description: 'Visualize your growth and progress',
+    },
     // ナビゲーション
     appTitle: 'IF-THEN',
     appSubtitle: 'Change your life with habit chains',
@@ -302,6 +372,27 @@ export const translations: Record<Language, Translations> = {
   },
   
   ja: {
+    app: {
+      title: 'IF-THEN HABIT',
+      subtitle: '習慣をゲーム化して、未来を変える',
+    },
+    modules: {
+      speedrun: 'タイムアタック',
+      diary: '日記',
+      results: '結果',
+    },
+    speedrun: {
+      title: 'タイムアタック',
+      description: '習慣をスピードランで攻略しよう！',
+    },
+    diary: {
+      title: '習慣日記',
+      description: '今日の気分と習慣を記録しよう',
+    },
+    results: {
+      title: '結果分析',
+      description: 'あなたの成長を可視化しよう',
+    },
     // ナビゲーション
     appTitle: 'IF-THEN',
     appSubtitle: '習慣チェーンで人生を変える',
@@ -377,6 +468,27 @@ export const translations: Record<Language, Translations> = {
   },
   
   zh: {
+    app: {
+      title: 'IF-THEN HABIT',
+      subtitle: '游戏化习惯，改变你的未来',
+    },
+    modules: {
+      speedrun: '速通',
+      diary: '日记',
+      results: '结果',
+    },
+    speedrun: {
+      title: '速通',
+      description: '通过速通挑战掌握你的习惯！',
+    },
+    diary: {
+      title: '习惯日记',
+      description: '记录你今天的心情和习惯',
+    },
+    results: {
+      title: '分析',
+      description: '可视化你的成长和进步',
+    },
     // ナビゲーション
     appTitle: 'IF-THEN',
     appSubtitle: '用习惯链改变生活',
@@ -452,6 +564,27 @@ export const translations: Record<Language, Translations> = {
   },
   
   other: {
+    app: {
+      title: 'IF-THEN HABIT',
+      subtitle: 'Gamify habits, transform your future',
+    },
+    modules: {
+      speedrun: 'Speedrun',
+      diary: 'Diary',
+      results: 'Results',
+    },
+    speedrun: {
+      title: 'Speedrun',
+      description: 'Master your habits with speedrun challenges!',
+    },
+    diary: {
+      title: 'Habit Diary',
+      description: 'Record your mood and habits today',
+    },
+    results: {
+      title: 'Analytics',
+      description: 'Visualize your growth and progress',
+    },
     // デフォルト（英語）
     appTitle: 'IF-THEN',
     appSubtitle: 'Change your life with habit chains',

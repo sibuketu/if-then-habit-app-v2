@@ -3,7 +3,7 @@ import type { ID, ISODate } from "./common";
 export type HabitType = 'if-then' | 'timed' | 'irregular-avoidance' | 'irregular-execution';
 export type HabitFrequency = 'daily' | 'weekly' | 'interval';
 export type HabitPriority = 0 | 1 | 2 | 3; // 0-3
-export type RecordType = 'normal' | 'score-challenge' | 'time-attack';
+export type RecordType = 'simple' | 'score-attack' | 'time-attack';
 export type HabitResult = 'victory' | 'alternative' | 'defeat' | null;
 
 export interface Habit {
@@ -15,6 +15,12 @@ export interface Habit {
   thenChain: string[]; // 連鎖する行動
   estimatedTime?: string; // だいたい何時に発生するか
   enableTimeNotification?: boolean; // 時間通知を有効にするか
+  notificationSettings?: {
+    enabled: boolean; // 通知の有効/無効
+    time?: string; // 通知時間
+    days?: string[]; // 通知する曜日
+    type?: 'speedrun' | 'diary' | 'reminder'; // 通知タイプ
+  };
   recordType?: RecordType; // 記録タイプ
   recordSettings?: {
     targetScore?: number; // スコア目標
@@ -38,8 +44,7 @@ export interface Habit {
   endDate?: string;
   difficulty: number; // 予測しんどさ 1-10
   impact: number; // 人生への影響度 1-10
-  mood?: number; // 回避型の予測気分 1-10
-  badImpact?: number; // 回避型の悪影響度 1-10
+  predictedMood?: number; // 予測気分 1-10（習慣実行前の気分予測）
   otherNotes?: string;
   irregularSettings: IrregularSetting[];
   version: number;
@@ -60,13 +65,18 @@ export interface HabitLog {
   timeValue?: number; // 分単位
   targetScore?: number;
   targetTime?: number;
-  // 回避型用
-  actualMood?: number; // 結果気分 1-10
+  // 気分トラッキング用
+  predictedMood?: number; // 予測気分 1-10（習慣実行前の気分予測）
+  actualMood?: number; // 結果気分 1-10（習慣実行後の実際の気分）
 }
 
 export interface IrregularSetting {
+  id: string;
   condition: string;
   action: string;
+  type: 'avoidance' | 'execution' | 'alternative';
+  priority: number; // 優先度 1-5
+  enabled: boolean;
 }
 
 export interface HabitStats {

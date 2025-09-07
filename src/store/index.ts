@@ -1,9 +1,10 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { Habit, DailyRecord, UIToast, ResultCalcMode, TimeAttackSession } from '../types';
 import { calcStatsSummary } from '../utils/stats';
 import { safeTry } from '../utils/safeTry';
 import { startOfTodayISO } from '../utils/time';
+import { StorageManager, STORAGE_KEYS } from '../utils/storage';
 
 type HabitsSlice = {
   habits: Habit[];
@@ -111,6 +112,17 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'habit-app-v1',
+      storage: createJSONStorage(() => ({
+        getItem: async (name: string) => {
+          return await StorageManager.getItem(name);
+        },
+        setItem: async (name: string, value: any) => {
+          await StorageManager.setItem(name, value);
+        },
+        removeItem: async (name: string) => {
+          await StorageManager.removeItem(name);
+        },
+      })),
       partialize: (s) => ({ 
         habits: s.habits, 
         records: s.records, 

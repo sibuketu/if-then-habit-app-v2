@@ -138,7 +138,7 @@ const SpeedrunHUD: React.FC<SpeedrunHUDProps> = ({ data, onBack }) => {
         </div>
 
         {/* スプリット一覧 */}
-        <div className="p-6 space-y-2">
+        <div className="p-6 space-y-2 max-h-96 overflow-y-auto">
         {data.splits.map((split, index) => {
           // 各セグメントの独立した時間を計算
           let segmentTime: number | null = null;
@@ -299,6 +299,7 @@ const SpeedrunHUD: React.FC<SpeedrunHUDProps> = ({ data, onBack }) => {
 
         {/* ホットキー表示 */}
         <div className="fixed top-6 right-6 text-sm text-cyan-300 font-rajdhani bg-black/20 px-4 py-2 rounded-lg border border-cyan-400/30 drop-shadow-md">
+          <div className="font-bold mb-1">実行中: {data.title}</div>
           <div className="font-bold">Space: Start/Split</div>
           <div className="font-bold">R: Reset</div>
         </div>
