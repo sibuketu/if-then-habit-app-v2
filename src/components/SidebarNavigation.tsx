@@ -52,7 +52,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(!isMobile); // モバイルではデフォルトで折りたたみ
   const [sidebarWidth] = useState(new Animated.Value(isMobile ? 0 : 80)); // モバイルでは完全に隠す
-  const [textOpacity] = useState(new Animated.Value(isMobile ? 0 : 0));
+  const [textOpacity] = useState(new Animated.Value(isMobile ? 0 : 1)); // デスクトップではテキストを表示
   const [overlayAnim] = useState(new Animated.Value(0));
   const [showSettings, setShowSettings] = useState(false);
 
@@ -83,6 +83,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   };
 
   const handleModuleChange = (moduleId: 'speedrun' | 'diary' | 'results') => {
+    console.log('モジュール変更:', moduleId);
     onModuleChange(moduleId);
     // モバイルではサイドバーを自動で閉じる
     if (isMobile && isExpanded) {
@@ -91,6 +92,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   };
 
   const handleSettingsPress = () => {
+    console.log('設定ボタンがクリックされました');
     setShowSettings(true);
     // モバイルではサイドバーを自動で閉じる
     if (isMobile && isExpanded) {

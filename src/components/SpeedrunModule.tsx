@@ -112,6 +112,9 @@ export const SpeedrunModule: React.FC = () => {
   };
 
   const handleToggleCreator = () => {
+    console.log('習慣チェーンボタンがクリックされました');
+    console.log('現在のshowChainCreator:', showChainCreator);
+    
     Animated.sequence([
       Animated.timing(fadeAnim, {
         toValue: 0.3,
@@ -126,6 +129,7 @@ export const SpeedrunModule: React.FC = () => {
     ]).start();
 
     setShowChainCreator(!showChainCreator);
+    console.log('showChainCreatorを変更しました:', !showChainCreator);
   };
 
   const addChainHabit = () => {

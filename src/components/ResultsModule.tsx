@@ -80,6 +80,8 @@ export const ResultsModule: React.FC = () => {
   }, []);
 
   const handlePeriodChange = (period: 'week' | 'month' | 'year') => {
+    console.log('期間選択ボタンがクリックされました:', period);
+    
     // ボタンアニメーション
     Animated.sequence([
       Animated.timing(periodButtonAnim, {

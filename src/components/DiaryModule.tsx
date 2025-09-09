@@ -27,7 +27,12 @@ export const DiaryModule: React.FC = () => {
   const [notificationSettings] = useState(() => getDefaultNotificationSettings('diary'));
 
   const handleSaveDiary = () => {
+    console.log('日記保存ボタンがクリックされました');
+    console.log('diaryText:', diaryText);
+    console.log('mood:', mood);
+    
     if (!diaryText.trim() || mood === null) {
+      console.log('保存条件を満たしていません');
       return; // 気分とテキストの両方が必要
     }
 
