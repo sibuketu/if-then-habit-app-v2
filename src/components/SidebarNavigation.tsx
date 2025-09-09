@@ -54,6 +54,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   const [sidebarWidth] = useState(new Animated.Value(isMobile ? 0 : 80)); // モバイルでは完全に隠す
   const [textOpacity] = useState(new Animated.Value(isMobile ? 0 : 0));
   const [overlayAnim] = useState(new Animated.Value(0));
+  const [showSettings, setShowSettings] = useState(false);
 
   const toggleSidebar = () => {
     const toValue = isExpanded ? (isMobile ? 0 : 80) : (isMobile ? screenWidth * 0.8 : 250);
@@ -83,6 +84,14 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
 
   const handleModuleChange = (moduleId: 'speedrun' | 'diary' | 'results') => {
     onModuleChange(moduleId);
+    // モバイルではサイドバーを自動で閉じる
+    if (isMobile && isExpanded) {
+      toggleSidebar();
+    }
+  };
+
+  const handleSettingsPress = () => {
+    setShowSettings(true);
     // モバイルではサイドバーを自動で閉じる
     if (isMobile && isExpanded) {
       toggleSidebar();
@@ -193,6 +202,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
         <View style={styles.settingsContainer}>
           <TouchableOpacity
             style={styles.settingsButton}
+            onPress={handleSettingsPress}
             activeOpacity={0.7}
           >
             <View style={styles.settingsIconContainer}>
@@ -214,6 +224,50 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
           </TouchableOpacity>
         </View>
       </Animated.View>
+
+      {/* 設定モーダル */}
+      {showSettings && (
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>設定</Text>
+              <TouchableOpacity
+                style={styles.closeButton}
+                onPress={() => setShowSettings(false)}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="close" size={24} color="#ffffff" />
+              </TouchableOpacity>
+            </View>
+            
+            <View style={styles.settingsList}>
+              <TouchableOpacity style={styles.settingItem} activeOpacity={0.7}>
+                <Ionicons name="notifications" size={20} color="#00ffff" />
+                <Text style={styles.settingText}>通知設定</Text>
+                <Ionicons name="chevron-forward" size={16} color="#666666" />
+              </TouchableOpacity>
+              
+              <TouchableOpacity style={styles.settingItem} activeOpacity={0.7}>
+                <Ionicons name="language" size={20} color="#00ff88" />
+                <Text style={styles.settingText}>言語設定</Text>
+                <Ionicons name="chevron-forward" size={16} color="#666666" />
+              </TouchableOpacity>
+              
+              <TouchableOpacity style={styles.settingItem} activeOpacity={0.7}>
+                <Ionicons name="color-palette" size={20} color="#ff6b6b" />
+                <Text style={styles.settingText}>テーマ設定</Text>
+                <Ionicons name="chevron-forward" size={16} color="#666666" />
+              </TouchableOpacity>
+              
+              <TouchableOpacity style={styles.settingItem} activeOpacity={0.7}>
+                <Ionicons name="help-circle" size={20} color="#ffaa00" />
+                <Text style={styles.settingText}>ヘルプ</Text>
+                <Ionicons name="chevron-forward" size={16} color="#666666" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -353,5 +407,61 @@ const styles = StyleSheet.create({
   },
   overlayTouchable: {
     flex: 1,
+  },
+  // 設定モーダルのスタイル
+  modalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 2000,
+  },
+  modalContent: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#333333',
+    width: '80%',
+    maxWidth: 400,
+    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333333',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  closeButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  settingsList: {
+    padding: 20,
+  },
+  settingItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 15,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  settingText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#ffffff',
+    marginLeft: 15,
   },
 });
