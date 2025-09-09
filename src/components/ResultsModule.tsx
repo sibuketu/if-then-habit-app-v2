@@ -36,6 +36,7 @@ export const ResultsModule: React.FC = () => {
   const [slideAnim] = useState(new Animated.Value(0));
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
   const [showDetailedView, setShowDetailedView] = useState(false);
+  const [periodButtonAnim] = useState(new Animated.Value(1));
 
   // サンプルデータ
   const [habits] = useState<Habit[]>([
@@ -79,6 +80,23 @@ export const ResultsModule: React.FC = () => {
   }, []);
 
   const handlePeriodChange = (period: 'week' | 'month' | 'year') => {
+    console.log('期間選択ボタンがクリックされました:', period);
+    
+    // ボタンアニメーション
+    Animated.sequence([
+      Animated.timing(periodButtonAnim, {
+        toValue: 0.8,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.timing(periodButtonAnim, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // コンテンツアニメーション
     Animated.sequence([
       Animated.timing(fadeAnim, {
         toValue: 0.5,
@@ -93,6 +111,9 @@ export const ResultsModule: React.FC = () => {
     ]).start();
 
     setSelectedPeriod(period);
+    
+    // 期間に応じたデータフィルタリング
+    console.log(`期間を${period}に変更しました`);
   };
 
   const getStats = () => {
@@ -141,22 +162,28 @@ export const ResultsModule: React.FC = () => {
       {/* 期間選択 */}
       <View style={styles.periodSelector}>
         {(['week', 'month', 'year'] as const).map((period) => (
-          <TouchableOpacity
+          <Animated.View
             key={period}
-            style={[
-              styles.periodButton,
-              selectedPeriod === period && styles.selectedPeriodButton
-            ]}
-            onPress={() => handlePeriodChange(period)}
-            activeOpacity={0.7}
+            style={{
+              transform: [{ scale: selectedPeriod === period ? periodButtonAnim : 1 }]
+            }}
           >
-            <Text style={[
-              styles.periodButtonText,
-              selectedPeriod === period && styles.selectedPeriodButtonText
-            ]}>
-              {period === 'week' ? '週' : period === 'month' ? '月' : '年'}
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.periodButton,
+                selectedPeriod === period && styles.selectedPeriodButton
+              ]}
+              onPress={() => handlePeriodChange(period)}
+              activeOpacity={0.7}
+            >
+              <Text style={[
+                styles.periodButtonText,
+                selectedPeriod === period && styles.selectedPeriodButtonText
+              ]}>
+                {period === 'week' ? '週' : period === 'month' ? '月' : '年'}
+              </Text>
+            </TouchableOpacity>
+          </Animated.View>
         ))}
       </View>
 

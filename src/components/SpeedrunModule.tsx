@@ -36,6 +36,8 @@ export const SpeedrunModule: React.FC = () => {
   const [fadeAnim] = useState(new Animated.Value(1));
   const [predictedMood, setPredictedMood] = useState<number | null>(null);
   const [showMoodInput, setShowMoodInput] = useState(false);
+  const [chainHabits, setChainHabits] = useState<string[]>([]);
+  const [newChainHabit, setNewChainHabit] = useState('');
 
   // タイマー効果
   useEffect(() => {
@@ -110,6 +112,9 @@ export const SpeedrunModule: React.FC = () => {
   };
 
   const handleToggleCreator = () => {
+    console.log('習慣チェーンボタンがクリックされました');
+    console.log('現在のshowChainCreator:', showChainCreator);
+    
     Animated.sequence([
       Animated.timing(fadeAnim, {
         toValue: 0.3,
@@ -124,6 +129,27 @@ export const SpeedrunModule: React.FC = () => {
     ]).start();
 
     setShowChainCreator(!showChainCreator);
+    console.log('showChainCreatorを変更しました:', !showChainCreator);
+  };
+
+  const addChainHabit = () => {
+    if (newChainHabit.trim()) {
+      setChainHabits(prev => [...prev, newChainHabit.trim()]);
+      setNewChainHabit('');
+    }
+  };
+
+  const removeChainHabit = (index: number) => {
+    setChainHabits(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const saveChain = () => {
+    if (chainHabits.length > 0) {
+      // 習慣チェーンを保存
+      console.log('習慣チェーンを保存:', chainHabits);
+      setChainHabits([]);
+      setShowChainCreator(false);
+    }
   };
 
   if (showChainCreator) {
@@ -142,9 +168,70 @@ export const SpeedrunModule: React.FC = () => {
             </TouchableOpacity>
           </View>
         </View>
-        <View style={styles.chainCreatorPlaceholder}>
-          <Text style={styles.placeholderText}>習慣チェーン作成機能</Text>
-          <Text style={styles.placeholderSubtext}>If-Then習慣の設定と管理</Text>
+        {/* 習慣チェーン作成フォーム */}
+        <View style={styles.chainCreatorForm}>
+          <Text style={styles.chainCreatorTitle}>If-Then 習慣チェーン</Text>
+          <Text style={styles.chainCreatorSubtitle}>
+            連続して実行したい習慣を順番に追加してください
+          </Text>
+          
+          {/* 新しい習慣追加 */}
+          <View style={styles.addHabitContainer}>
+            <TextInput
+              style={styles.chainHabitInput}
+              placeholder="習慣名を入力..."
+              placeholderTextColor="#666666"
+              value={newChainHabit}
+              onChangeText={setNewChainHabit}
+            />
+            <TouchableOpacity
+              style={[
+                styles.addHabitButton,
+                !newChainHabit.trim() && styles.disabledButton
+              ]}
+              onPress={addChainHabit}
+              disabled={!newChainHabit.trim()}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add" size={20} color="#ffffff" />
+            </TouchableOpacity>
+          </View>
+
+          {/* 習慣リスト */}
+          {chainHabits.length > 0 && (
+            <View style={styles.chainHabitsList}>
+              <Text style={styles.chainHabitsTitle}>習慣チェーン:</Text>
+              {chainHabits.map((habit, index) => (
+                <View key={index} style={styles.chainHabitItem}>
+                  <View style={styles.chainHabitNumber}>
+                    <Text style={styles.chainHabitNumberText}>{index + 1}</Text>
+                  </View>
+                  <Text style={styles.chainHabitText}>{habit}</Text>
+                  <TouchableOpacity
+                    style={styles.removeHabitButton}
+                    onPress={() => removeChainHabit(index)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="close" size={16} color="#ff6b6b" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* 保存ボタン */}
+          <TouchableOpacity
+            style={[
+              styles.saveChainButton,
+              chainHabits.length === 0 && styles.disabledButton
+            ]}
+            onPress={saveChain}
+            disabled={chainHabits.length === 0}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="save" size={20} color="#ffffff" />
+            <Text style={styles.saveChainButtonText}>習慣チェーンを保存</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     );
@@ -564,5 +651,102 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     opacity: 0.7,
     textAlign: 'center',
+  },
+  // 習慣チェーン作成のスタイル
+  chainCreatorForm: {
+    flex: 1,
+    padding: 20,
+  },
+  chainCreatorTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  chainCreatorSubtitle: {
+    fontSize: 16,
+    color: '#ffffff',
+    opacity: 0.8,
+    textAlign: 'center',
+    marginBottom: 30,
+  },
+  addHabitContainer: {
+    flexDirection: 'row',
+    marginBottom: 20,
+  },
+  chainHabitInput: {
+    flex: 1,
+    backgroundColor: '#2a2a2a',
+    borderWidth: 1,
+    borderColor: '#444444',
+    borderRadius: 10,
+    padding: 15,
+    fontSize: 16,
+    color: '#ffffff',
+    marginRight: 10,
+  },
+  addHabitButton: {
+    backgroundColor: '#00ffff',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  chainHabitsList: {
+    marginBottom: 30,
+  },
+  chainHabitsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    marginBottom: 15,
+  },
+  chainHabitItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#2a2a2a',
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 10,
+  },
+  chainHabitNumber: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#00ffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 15,
+  },
+  chainHabitNumberText: {
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  chainHabitText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#ffffff',
+  },
+  removeHabitButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255, 107, 107, 0.2)',
+  },
+  saveChainButton: {
+    backgroundColor: '#00ff88',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+    borderRadius: 10,
+  },
+  saveChainButtonText: {
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginLeft: 8,
   },
 });
